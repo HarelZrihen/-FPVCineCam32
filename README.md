@@ -20,6 +20,7 @@ Other recent GoPro models using the same Open GoPro BLE protocol should be compa
 - ESP-hosted Web UI for camera setup and pairing
 - Persistent camera pairing/reconnect
 - Multiple saved GoPros with one active connection at a time
+- Betaflight app over Wi-Fi through the FC's MSP UART
 
 ## Wiring
 
@@ -148,6 +149,23 @@ DJI has no command to load a custom mode directly, so FPVCineCam32 presses the c
 Setup Wi-Fi is temporary. If no client connects during the setup window, Wi-Fi shuts down while BLE camera control, MSP and OSD continue running. Wi-Fi returns after reboot.
 
 Connect to the SoftAP named `FPVCineCam32-XXXX` (XXXX is unique per device) with password `fpvcinecam32`, then browse to `http://192.168.4.1`.
+
+## Betaflight app over Wi-Fi
+
+While setup Wi-Fi is on, the ESP32 bridges the FC's MSP UART to TCP port `5761`, so the Betaflight app can configure the FC without a USB cable.
+
+1. Power up and join `FPVCineCam32-XXXX` within the setup window.
+2. Connect the Betaflight app:
+   - Desktop or Android app: Options → enable expert mode and "Enable manual connection mode", choose Manual Selection, enter `tcp://192.168.4.1:5761`.
+   - iPhone/iPad app: choose Network, address `192.168.4.1`, port `5761`. Allow Local Network access when iOS asks. The iOS app needs Betaflight 2026.12 or newer.
+   - The browser app at app.betaflight.com cannot connect: browsers cannot open raw TCP.
+
+Notes:
+
+- One client at a time. A new connection replaces the current one.
+- While the app is connected, FPVCineCam32 pauses its own MSP traffic: RC switches, REC/STOP and OSD text stop updating until the app disconnects. Turning the REC switch off while connected does not stop recording.
+- Configurator tabs and the CLI work. Firmware flashing does not (it needs USB).
+- If you close the app while in the CLI without `exit`, the FC stays in CLI mode. Power-cycle the FC.
 
 ## Current scope
 
