@@ -3,6 +3,7 @@
 #include "config/Board.h"
 #include "config/Settings.h"
 #include "msp/MspClient.h"
+#include "msp/MspBridge.h"
 #include "camera/BlackmagicCamera.h"
 #include "camera/GoProCamera.h"
 #include "camera/DjiActionCamera.h"
@@ -13,6 +14,7 @@ HardwareSerial FcSerial(1);
 SettingsStore settingsStore;
 AppSettings settings;
 MspClient msp(FcSerial);
+MspBridge mspBridge(FcSerial, msp);
 BlackmagicCamera camera;
 GoProCamera* gopro = nullptr;
 ICameraBackend* dji = nullptr;  // DJI R SDK (Action 4+) or DUML (Action 2, Osmo Nano)
@@ -167,6 +169,7 @@ void setup() {
     web = new WebUi(settings,settingsStore,camera,msp,gopro,dji);
     Serial.printf("[%8lu ms] WIFI: starting SoftAP %s\n", (unsigned long)millis(), ap);
     web->begin(ap);
+    mspBridge.begin();
     wifiStartedAt = millis();
     diagLogState("after AP");
     delay(750);
@@ -192,6 +195,7 @@ void setup() {
 }
 
 void loop() {
+    mspBridge.loop();
     msp.loop();
     if (settings.selectedCamera == "blackmagic") camera.loop();
     if (gopro) gopro->loop();

@@ -14,6 +14,8 @@ public:
     void requestApiVersion();
     void requestStatus();
     bool setCustomText(uint8_t slot, const String& text);
+    // While on, the UART belongs to MspBridge: no reads, no sends.
+    void setPassthrough(bool on);
 
     bool connected() const { return lastValidFrameMs && (millis() - lastValidFrameMs < 2500); }
     bool rcFresh() const { return lastRcFrameMs && (millis() - lastRcFrameMs < 500); }
@@ -40,6 +42,7 @@ private:
     uint32_t lastRcFrameMs = 0;
     uint32_t lastStatusFrameMs = 0;
     bool armedFlag = false;
+    bool passthrough = false;
     uint8_t apiMaj = 0, apiMin = 0;
 
     uint16_t cachedRc[18]{};

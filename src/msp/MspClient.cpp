@@ -8,11 +8,20 @@ static constexpr uint8_t MSP2TEXT_CUSTOM_MSG_0 = 7;
 static constexpr uint32_t RC_TIMEOUT_MS = 120;
 
 void MspClient::begin(int rxPin, int txPin, uint32_t baud) {
+    // Room for big Configurator replies (Blackbox, CLI dump) while the loop is busy elsewhere.
+    port.setRxBufferSize(2048);
     port.begin(baud, SERIAL_8N1, rxPin, txPin);
     resetParser();
 }
 
+void MspClient::setPassthrough(bool on) {
+    passthrough = on;
+    rcRequestPending = false;
+    resetParser();
+}
+
 void MspClient::loop() {
+    if (passthrough) return;
     while (port.available()) parseByte((uint8_t)port.read());
     if (rcRequestPending && millis() - rcRequestSentMs > RC_TIMEOUT_MS) {
         rcRequestPending = false;
@@ -45,6 +54,7 @@ bool MspClient::setCustomText(uint8_t slot, const String& textIn) {
 }
 
 void MspClient::sendV1(uint8_t cmd, const uint8_t* data, uint8_t len) {
+    if (passthrough) return;
     uint8_t csum = len ^ cmd;
     port.write('$'); port.write('M'); port.write('<');
     port.write(len); port.write(cmd);
@@ -53,6 +63,7 @@ void MspClient::sendV1(uint8_t cmd, const uint8_t* data, uint8_t len) {
 }
 
 void MspClient::sendV2(uint16_t cmd, const uint8_t* data, uint16_t len) {
+    if (passthrough) return;
     port.write('$'); port.write('X'); port.write('<');
     uint8_t hdr[5] = {0, (uint8_t)(cmd & 0xff), (uint8_t)(cmd >> 8), (uint8_t)(len & 0xff), (uint8_t)(len >> 8)};
     uint8_t c = 0;
