@@ -16,6 +16,7 @@ public:
     void loop();
     bool active() const { return running; }
     void stopWifi();
+    WebServer& http() { return server; }
 private:
     AppSettings& s; SettingsStore& prefs; BlackmagicCamera& cam; MspClient& mspClient;
     WebServer server; DNSServer dnsServer; bool running=false;

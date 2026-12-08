@@ -15,7 +15,7 @@ button,input,select{font-size:16px;padding:10px;margin:5px 5px 5px 0;border-radi
 .slider input[type=range]{position:absolute;left:0;top:4px;width:100%;height:26px;margin:0;padding:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}.slider input::-webkit-slider-runnable-track{background:none}.slider input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:26px;border-radius:5px;background:#ddd;cursor:pointer}.slider input::-moz-range-thumb{pointer-events:auto;width:18px;height:26px;border:0;border-radius:5px;background:#ddd;cursor:pointer}.scale{display:flex;justify-content:space-between;font-size:12px;color:#888;padding:0 2px}
 .gpCamera{background:#242427;border:1px solid #39393d;border-radius:10px;padding:16px;margin:12px 0}.gpCamera h4{font-size:20px;margin:0 0 6px}.gpCamera p{margin:8px 0}.gpCamera .utility{margin-top:12px}.gpCamera .utility button{font-size:14px;color:#bbb}.gpCamera .primary{font-weight:600}
 </style></head><body>
-<h1>FPVCineCam32</h1><div class=sub>Camera control + Betaflight MSP</div>
+<h1>FPVCineCam32</h1><div class=sub>Camera control + Betaflight MSP <a id=fcLink href=/fc hidden>&middot; Flash FC firmware</a></div>
 
 <div class=card><h3>Camera system</h3>
 <select id=selectedCamera aria-label="Camera"><option value=blackmagic>Blackmagic Pocket Cinema Camera 4K</option><option value=gopro>GoPro</option><option value=dji>DJI Osmo Action 4/5 Pro/6/360</option><option value=dji2>DJI Osmo Action 2</option><option value=djinano>DJI Osmo Nano</option></select>
@@ -167,7 +167,7 @@ async function refresh(){
       if(!cameraSelectionLoaded){el('selectedCamera').value=s.selectedCamera;cameraSelectionLoaded=true;}
       const blackmagic=s.selectedCamera==='blackmagic';
       el('blackmagicControls').disabled=!blackmagic;el('blackmagicControls').hidden=!blackmagic;el('blackmagicTitle').hidden=!blackmagic;el('blackmagicCard').hidden=!blackmagic;
-      el('goproCard').hidden=s.selectedCamera!=='gopro';el('djiCard').hidden=!s.selectedCamera.startsWith('dji');
+      el('fcLink').hidden=!s.fcFlasher;el('goproCard').hidden=s.selectedCamera!=='gopro';el('djiCard').hidden=!s.selectedCamera.startsWith('dji');
       const djiPresets=s.selectedCamera==='dji';el('presetCard').hidden=!(s.selectedCamera==='gopro'||djiPresets);
       el('presetHelpGp').hidden=djiPresets;el('presetHelpDji').hidden=!djiPresets;el('presetRead').hidden=djiPresets;el('presetNowLabel').textContent=djiPresets?'Current custom mode':'Current preset ID';
       const djiRecording=s.dji&&s.dji.recording;el('saveCamera').disabled=s.camera.recording||s.camera.waitingPin||djiRecording;
@@ -230,6 +230,9 @@ String WebUi::statusJson(){
         j.remove(j.length()-1);
         j += ",\"dji\":{\"status\":\""+d.status+"\",\"model\":\""+d.model+"\",\"connected\":"+String(d.connected?"true":"false")+",\"paired\":"+String(d.paired?"true":"false")+",\"ready\":"+String(d.ready?"true":"false")+",\"controlReady\":"+String(d.controlReady?"true":"false")+",\"recording\":"+String(d.recording?"true":"false")+",\"batteryPercent\":"+String(d.batteryPercent)+",\"mediaRemaining\":\""+d.mediaRemaining+"\",\"videoMode\":\""+d.videoMode+"\",\"preset\":"+String((long)dji->currentPreset())+",\"incomingPackets\":"+String(d.incomingPackets)+",\"lastIncoming\":\""+d.lastIncoming+"\",\"lastCommand\":\""+d.lastCommand+"\",\"lastWrite\":\""+d.lastWrite+"\"}}";
     }
+#ifdef FCC_FC_FLASHER
+    j.remove(j.length()-1);j+=",\"fcFlasher\":true}";
+#endif
     return j;
 }
 

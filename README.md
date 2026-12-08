@@ -167,6 +167,34 @@ Notes:
 - Configurator tabs and the CLI work. Firmware flashing does not (it needs USB).
 - If you close the app while in the CLI without `exit`, the FC stays in CLI mode. Power-cycle the FC.
 
+## Flash Betaflight from the phone (ESP32-S3 only)
+
+The S3 build can flash Betaflight onto the FC over the FC's USB port, from a `.hex` picked on a phone. The C3 cannot: it has no USB host.
+
+Wiring, in addition to the MSP UART:
+
+| Flight controller USB | ESP32-S3 |
+| --- | --- |
+| D- | GPIO19 |
+| D+ | GPIO20 |
+| VBUS (5 V) | 5 V |
+| GND | GND |
+
+The S3 must supply 5 V on the FC's USB VBUS: most FCs only switch their USB on when they see it.
+
+1. Download the Betaflight `.hex` for your board on the phone (Intel HEX only).
+2. Join the setup Wi-Fi, open `http://192.168.4.1/fc` (or the "Flash FC firmware" link).
+3. Pick the file and press Flash. Keep "Back up settings" ticked.
+
+What happens: the ESP saves `diff all` from the FC CLI, sends `bl` to reboot it into the STM32 DFU bootloader, erases and writes only the sectors the hex uses, reads every block back to verify, restarts the FC and pastes the backup back with `save`. The backup can be downloaded from the same page.
+
+Notes:
+
+- Props off, and don't power off during flashing. If it fails, the FC stays in DFU mode: flash again from the page or from a PC.
+- The first flash switches the S3's USB port from the serial console to USB host mode until the ESP reboots, so the serial log stops.
+- Settings that the new firmware doesn't accept are listed in the result. Check them before flying.
+- Written for STM32 ROM DFU bootloaders and not yet tested on hardware. Read-protected flash cannot be flashed.
+
 ## Current scope
 
 FPVCineCam32 currently exposes the camera information most useful during FPV operation:

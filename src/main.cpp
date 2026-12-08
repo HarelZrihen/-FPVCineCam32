@@ -9,6 +9,10 @@
 #include "camera/DjiActionCamera.h"
 #include "camera/DjiAction2Camera.h"
 #include "web/WebUi.h"
+#ifdef FCC_FC_FLASHER
+#include "fc/FcFlasher.h"
+FcFlasher fcFlasher;
+#endif
 
 HardwareSerial FcSerial(1);
 SettingsStore settingsStore;
@@ -169,6 +173,9 @@ void setup() {
     web = new WebUi(settings,settingsStore,camera,msp,gopro,dji);
     Serial.printf("[%8lu ms] WIFI: starting SoftAP %s\n", (unsigned long)millis(), ap);
     web->begin(ap);
+#ifdef FCC_FC_FLASHER
+    fcFlasher.attach(web->http());
+#endif
     mspBridge.begin();
     wifiStartedAt = millis();
     diagLogState("after AP");
